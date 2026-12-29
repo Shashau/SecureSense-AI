@@ -1,17 +1,22 @@
-from fastapi import FastAPI
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from urllib3._collections import HTTPHeaderDict
+
+import time
+import urllib3
 
 from security.analyzer import (
     analyze_security_headers,
     check_https,
     check_server_disclosure
 )
+
 from security.anomaly import detect_anomaly
 from security.ai_analysis import generate_security_insight
-
-import requests
-import time
+from security.safe_request import safe_get
+from security.url_validator import URLValidationError
 
 
 app = FastAPI(
@@ -29,6 +34,7 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+
 class APIRequest(BaseModel):
     url: str
 
@@ -44,30 +50,31 @@ def home():
 @app.post("/scan")
 def scan_api(data: APIRequest):
 
-    start_time = time.time()
+    start_time = time.perf_counter()
 
     try:
-        response = requests.get(data.url, timeout=10)
+        result = safe_get(data.url)
+
+        headers = HTTPHeaderDict(result["headers"])
+        status_code = result["status_code"]
 
         security_analysis = analyze_security_headers(
-            response.headers
+            headers
         )
 
-        https_analysis = check_https(
-            data.url
-        )
+        https_analysis = check_https(data.url)
 
         server_analysis = check_server_disclosure(
-            response.headers.get("server")
+            headers.get("server")
         )
 
         response_time = round(
-            time.time() - start_time,
+            time.perf_counter() - start_time,
             3
         )
 
         anomaly_analysis = detect_anomaly(
-            response.status_code,
+            status_code,
             response_time
         )
 
@@ -81,23 +88,19 @@ def scan_api(data: APIRequest):
 
         return {
             "url": data.url,
-            "status_code": response.status_code,
+            "status_code": status_code,
             "response_time": response_time,
-            "content_type": response.headers.get(
-                "content-type"
-            ),
-            "server": response.headers.get(
-                "server"
-            ),
+            "content_type": headers.get("content-type"),
+            "server": headers.get("server"),
 
             "security_headers": {
-                "X-Content-Type-Options": response.headers.get(
+                "X-Content-Type-Options": headers.get(
                     "X-Content-Type-Options"
                 ),
-                "X-Frame-Options": response.headers.get(
+                "X-Frame-Options": headers.get(
                     "X-Frame-Options"
                 ),
-                "Content-Security-Policy": response.headers.get(
+                "Content-Security-Policy": headers.get(
                     "Content-Security-Policy"
                 )
             },
@@ -109,8 +112,14 @@ def scan_api(data: APIRequest):
             "ai_analysis": ai_analysis
         }
 
-    except requests.RequestException as e:
-        return {
-            "url": data.url,
-            "error": str(e)
-        }
+    except URLValidationError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+
+    except (urllib3.exceptions.HTTPError, OSError):
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to connect to the target API."
+        )
