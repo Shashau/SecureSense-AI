@@ -1,5 +1,5 @@
 # 🛡️ SecureSense AI
-
+[![CI](https://github.com/Shashau/SecureSense-AI/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/Shashau/SecureSense-AI/actions/workflows/ci.yml)
 ### Intelligent API Security & Anomaly Detection Platform
 
 SecureSense AI is a lightweight API security assessment platform that analyzes public APIs for common security weaknesses, detects abnormal API responses, and generates actionable security insights.
