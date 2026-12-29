@@ -262,8 +262,8 @@ historical contributions during initial development.
 
 ## License
 
-Licensing review is currently in progress.
-No open-source license has been granted at this time.
+SecureSense AI is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
 
 ## Disclaimer
 
