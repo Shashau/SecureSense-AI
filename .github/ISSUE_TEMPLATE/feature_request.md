@@ -1,4 +1,3 @@
-
 ---
 name: Feature Request
 about: Suggest an improvement for SecureSense AI
