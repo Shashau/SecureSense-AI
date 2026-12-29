@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from urllib3._collections import HTTPHeaderDict
@@ -17,7 +17,10 @@ from security.anomaly import detect_anomaly
 from security.ai_analysis import generate_security_insight
 from security.safe_request import safe_get
 from security.url_validator import URLValidationError
+from security.rate_limiter import RateLimiter
 
+
+rate_limiter = RateLimiter(max_requests=10, window_seconds=60,max_clients=10000)
 
 app = FastAPI(
     title="SecureSense AI",
@@ -48,7 +51,22 @@ def home():
 
 
 @app.post("/scan")
-def scan_api(data: APIRequest):
+def scan_api(data: APIRequest, request: Request):
+
+    client_ip = (
+        request.client.host
+        if request.client
+        else "unknown"
+    )
+
+    allowed, retry_after = rate_limiter.check(client_ip)
+
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many scan requests. Please try again later.",
+            headers={"Retry-After": str(retry_after)}
+        )
 
     start_time = time.perf_counter()
 
