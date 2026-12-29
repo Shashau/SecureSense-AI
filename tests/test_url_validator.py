@@ -42,6 +42,21 @@ def test_valid_https_url(monkeypatch):
     "invalid-url",
     ""
 ])
-def test_blocked_urls(url):
+def test_blocked_urls(url, monkeypatch):
+    def mock_getaddrinfo(host, port, *args, **kwargs):
+        ip = "127.0.0.1" if host == "localhost" else host
+
+        return [
+            (
+                socket.AF_INET6 if ":" in ip else socket.AF_INET,
+                socket.SOCK_STREAM,
+                6,
+                "",
+                (ip, port, 0, 0) if ":" in ip else (ip, port)
+            )
+        ]
+
+    monkeypatch.setattr(socket, "getaddrinfo", mock_getaddrinfo)
+
     with pytest.raises(URLValidationError):
         validate_url(url)

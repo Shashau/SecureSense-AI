@@ -1,4 +1,5 @@
 
+import socket
 import pytest
 import urllib3
 
@@ -20,7 +21,22 @@ client = TestClient(app)
     "https://example.com:8080",
     "invalid-url"
 ])
-def test_scan_blocks_unsafe_urls(url):
+def test_scan_blocks_unsafe_urls(url, monkeypatch):
+    def mock_getaddrinfo(host, port, *args, **kwargs):
+        ip = "127.0.0.1" if host == "localhost" else host
+
+        return [
+            (
+                socket.AF_INET6 if ":" in ip else socket.AF_INET,
+                socket.SOCK_STREAM,
+                6,
+                "",
+                (ip, port, 0, 0) if ":" in ip else (ip, port)
+            )
+        ]
+
+    monkeypatch.setattr(socket, "getaddrinfo", mock_getaddrinfo)
+
     response = client.post(
         "/scan",
         json={"url": url}
@@ -28,7 +44,6 @@ def test_scan_blocks_unsafe_urls(url):
 
     assert response.status_code == 400
     assert "detail" in response.json()
-
 
 def test_scan_handles_connection_failure(monkeypatch):
 
