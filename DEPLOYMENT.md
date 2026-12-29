@@ -66,3 +66,13 @@ to test.
 
 SecureSense AI does not guarantee complete protection
 against all security vulnerabilities.
+
+## Deployment Status — December 29, 2026
+
+- The legacy Render backend has been suspended.
+- Previously deployed commit: 2e7c2bd.
+- Latest security improvements remain on the development branch.
+- Final regression testing passed all 77 automated tests.
+- All five CI jobs passed.
+- Public API scanning is temporarily unavailable.
+- Redeployment is pending security and licensing review.
