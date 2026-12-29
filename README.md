@@ -94,6 +94,46 @@ Interactive API documentation:
 
 http://127.0.0.1:8000/docs
 
+
+## Environment Configuration
+
+SecureSense AI supports environment-based CORS configuration.
+
+Copy the example configuration:
+
+    cp .env.example .env
+
+Load the configuration in Bash or Zsh:
+
+    set -a
+    source .env
+    set +a
+
+Start the backend:
+
+    python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+### Configuration Settings
+
+| Setting | Description |
+|---------|-------------|
+| CORS_ALLOWED_ORIGINS | Comma-separated allowed frontend origins |
+
+### Current Rate Limiting Defaults
+
+- Maximum requests per client: 10
+- Time window: 60 seconds
+- Maximum tracked clients: 10,000
+- Storage: Process-local memory
+
+Rate limiting settings are currently configured in
+backend/main.py.
+
+Never commit environment files containing credentials.
+Production deployments should explicitly configure
+trusted frontend origins.
+
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
@@ -110,37 +150,68 @@ http://127.0.0.1:8000/docs
 
 Only scan systems you own or have permission to test.
 
+
 ## Automated Testing
 
-Install development dependencies:
+Install Python development dependencies:
 
     python -m pip install -r requirements-dev.txt
 
-Run the test suite:
+Run Python tests:
 
     python -m pytest -v
 
-The current development version has 43 passing tests
-covering security analysis, anomaly detection, API behaviour,
-URL validation and secure HTTP fetching.
+Install frontend development dependencies using Node.js 24:
 
-GitHub Actions runs automated tests across Python 3.12,
-3.13 and 3.14.
+    npm ci
+    npx playwright install chromium
+
+Run browser tests:
+
+    npm test
+
+### Verified Test Status
+
+| Test Suite | Passing Tests |
+|------------|--------------:|
+| Python tests | 63 |
+| Playwright browser tests | 14 |
+| Total | 77 |
+
+GitHub Actions verifies:
+
+- Python 3.12 compatibility
+- Python 3.13 compatibility
+- Python 3.14 compatibility
+- Python dependency vulnerability auditing
+- Frontend security testing and dependency auditing
+
+All five jobs passed in CI run 52480189563.
+
+
 
 ## Security and Limitations
 
-SecureSense AI implements defensive URL validation,
-public IP address checks, connection pinning and redirect
-prevention to reduce SSRF risks.
+SecureSense AI implements defensive security measures
+including URL validation, public IP address checks,
+connection pinning, TLS verification, redirect prevention,
+rate limiting, restricted CORS and safe DOM rendering.
 
-Security scores are heuristic and do not represent a
-comprehensive vulnerability assessment.
+### Current Limitations
 
-The security recommendation engine is rule-based and does
-not currently use machine learning or external AI models.
+- Security scores are heuristic and do not represent
+  comprehensive vulnerability assessments.
+- Security recommendations are rule-based and do not
+  currently use machine learning or external AI models.
+- Rate limiting is process-local and is not distributed.
+- Deployment-level network restrictions and additional
+  production hardening are required.
+- Automated tests do not guarantee complete security.
+- HTTPX migration is deferred pending dependency verification.
+- Licensing clearance is pending.
 
-Production rate limiting, dependency auditing and additional
-deployment hardening are planned.
+Only scan systems you own or have explicit permission to test.
+
 
 ## Contributing
 
@@ -155,18 +226,26 @@ Community guidelines are available in
 Please follow the responsible disclosure guidelines in
 [SECURITY.md](SECURITY.md).
 
+
 ## Roadmap
 
 - [x] API security analysis
 - [x] Anomaly detection
 - [x] SSRF mitigation
-- [x] Automated testing
+- [x] Automated Python testing
 - [x] GitHub Actions CI
 - [x] Community documentation
-- [ ] Dependency vulnerability auditing
-- [ ] Production rate limiting
-- [ ] Additional security hardening
+- [x] Dependency vulnerability auditing
+- [x] Frontend XSS mitigation
+- [x] Automated browser testing
+- [x] Process-local API rate limiting
+- [x] CORS hardening
+- [x] Sanitized API error handling
+- [ ] Licensing clearance
+- [ ] Production deployment hardening
+- [ ] Distributed rate limiting
 - [ ] Stable release
+
 
 ## Project Maintainer
 

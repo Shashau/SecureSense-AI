@@ -1,3 +1,4 @@
+
 venv/
 __pycache__/
 *.pyc
@@ -13,3 +14,7 @@ node_modules/
 playwright-report/
 test-results/
 playwright/.cache/
+
+# Environment configuration
+.env.*
+!.env.example
