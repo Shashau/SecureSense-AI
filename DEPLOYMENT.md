@@ -1,0 +1,68 @@
+
+# Secure Deployment Guidelines
+
+SecureSense AI is currently under active development.
+
+## Implemented Security Controls
+
+- URL validation and SSRF mitigation.
+- DNS resolution and public IP verification.
+- Connection pinning.
+- TLS certificate and hostname verification.
+- HTTP redirect prevention.
+- Connection and read timeouts.
+- Thread-safe API rate limiting.
+- Configurable CORS restrictions.
+- Sanitized API error responses.
+- Safe frontend DOM rendering.
+- Automated dependency vulnerability auditing.
+
+## Production Deployment Checklist
+
+- [ ] Enable API authentication.
+- [ ] Configure trusted frontend origins.
+- [ ] Enforce HTTPS.
+- [ ] Configure outbound network restrictions.
+- [ ] Implement distributed rate limiting.
+- [ ] Configure request body size limits.
+- [ ] Configure global concurrency limits.
+- [ ] Configure trusted reverse proxies.
+- [ ] Enable security monitoring.
+- [ ] Establish a security incident response process.
+- [ ] Complete deployment security testing.
+
+## Rate Limiting
+
+The current rate limiter allows 10 requests per client
+within a 60-second window.
+
+It supports a maximum of 10,000 tracked clients.
+
+Rate limiting is process-local and resets when the
+application restarts.
+
+Distributed deployments require shared rate limiting.
+
+## Network Security
+
+Application-level SSRF mitigation should be supported
+by deployment-level outbound network restrictions.
+
+Access to internal networks, cloud metadata services
+and restricted destinations must be blocked.
+
+## Deployment Status
+
+The development branch contains security improvements
+that may not yet be available in deployed versions.
+
+Public scanning services should remain restricted until
+deployment security requirements have been verified.
+
+## Responsible Use
+
+Only scan systems you own or have explicit permission
+to test.
+
+SecureSense AI does not guarantee complete protection
+against all security vulnerabilities.
