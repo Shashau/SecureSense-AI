@@ -1,7 +1,14 @@
 
 "use strict";
 
-const API_URL = "https://securesense-ai.onrender.com/scan";
+
+const isLocal = ["localhost", "127.0.0.1"].includes(
+    window.location.hostname
+);
+
+const API_URL = isLocal
+    ? "http://127.0.0.1:8000/scan"
+    : "https://securesense-ai.onrender.com/scan";
 
 const result = document.getElementById("result");
 const urlInput = document.getElementById("urlInput");

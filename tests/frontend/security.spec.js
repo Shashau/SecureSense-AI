@@ -43,7 +43,7 @@ test("untrusted API response cannot inject HTML", async ({ page }) => {
     });
 
     await page.route(
-        "https://securesense-ai.onrender.com/scan",
+        "http://127.0.0.1:8000/scan",
         async route => {
             await route.fulfill({
                 status: 200,
