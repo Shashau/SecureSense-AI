@@ -419,20 +419,24 @@ Only scan APIs and systems that you own or have explicit permission to test.
 
 Do not use this tool to perform unauthorized security testing.
 
----
 
-## 👥 Team
+## Project Maintainer
 
-### SecureSense AI Team
+**Shashank H C**
 
-- **Shashank H C**
-- **Sharath V T**
-- **Chandana C**
-- **Akhilesh Gowda K R**
+Founder and current sole maintainer of SecureSense AI.
 
-Built for **Hack With Bangalore 4.0** 🚀
+Responsible for project development, security improvements,
+automated testing, CI/CD, and ongoing maintenance.
 
----
+## Previous Contributors
+
+- Sharath VT
+- Chandana8634
+
+Thank you for contributing to the initial development
+of SecureSense AI.
+
 
 ## ⭐ Project
 
