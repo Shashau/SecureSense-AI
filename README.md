@@ -20,9 +20,17 @@ an accessible web dashboard and REST API.
 - Rule-based security recommendations
 - URL validation and SSRF mitigation
 - DNS rebinding mitigation
-- Redirect prevention
-- Interactive web dashboard
-- Automated testing and continuous integration
+- HTTP redirect prevention
+- Thread-safe API rate limiting
+- Configurable CORS restrictions
+- Sanitized API error responses
+- URL length validation
+- XSS-resistant dashboard rendering
+- Dynamic security score indicators
+- Automated Python and browser testing
+- Automated dependency vulnerability auditing
+- GitHub Actions continuous integration
+
 
 ## Technology Stack
 
@@ -67,13 +75,22 @@ Install dependencies:
 
     python -m pip install -r requirements.txt
 
+
 ## Running Locally
 
-Start the backend:
+Start the backend in the first terminal:
 
-    python -m uvicorn backend.main:app --reload
+    CORS_ALLOWED_ORIGINS="http://127.0.0.1:8080,http://localhost:8080" python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
-API documentation:
+Start the frontend in a second terminal:
+
+    python3 -m http.server 8080 --bind 127.0.0.1 --directory frontend
+
+Open the dashboard:
+
+http://127.0.0.1:8080
+
+Interactive API documentation:
 
 http://127.0.0.1:8000/docs
 

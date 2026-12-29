@@ -8,55 +8,61 @@ in this file.
 
 ### Added
 
-- URL validation for HTTP and HTTPS targets.
-- SSRF mitigation and secure HTTP request handling.
-- Private, loopback, and non-public IP address restrictions.
-- DNS rebinding mitigation.
+- URL validation and SSRF mitigation.
+- DNS rebinding mitigation and connection pinning.
 - TLS certificate and hostname verification.
 - HTTP connection and read timeouts.
-- Automated security regression tests.
-- GitHub Actions continuous integration.
-- Python 3.12, 3.13, and 3.14 compatibility testing.
-- CI build status badge.
-- Contribution guidelines.
-- Responsible vulnerability disclosure policy.
+- Thread-safe, process-local API rate limiting.
+- Configurable CORS restrictions.
+- URL length validation.
+- Sanitized API error responses.
+- Safe DOM rendering to mitigate frontend XSS.
+- Dynamic security score indicators.
+- Automated Playwright browser tests.
+- Automated Python and JavaScript dependency auditing.
+- GitHub Actions CI across Python 3.12, 3.13 and 3.14.
+- Scheduled dependency security auditing.
+- Contribution and responsible disclosure guidelines.
 - Community Code of Conduct.
-- Bug report and feature request templates.
-- Pull request template.
+- Issue and pull request templates.
 
 ### Changed
 
-- Replaced unrestricted HTTP requests with validated
-  HTTP connections.
-- Improved API input validation and error handling.
-- Increased automated test coverage from 15 to 43 tests.
-- Replaced live HTTP requests in API tests with mocks.
+- Replaced unrestricted HTTP fetching with validated connections.
+- Separated and pinned direct runtime and development dependencies.
+- Rewrote security analysis and recommendation modules.
+- Replaced live network calls in API tests with mocks.
 - Improved DNS test reliability.
-- Updated GitHub Actions to support Node.js 24.
-- Separated development and runtime dependencies.
+- Improved frontend error handling.
+- Added local frontend and backend integration.
+- Increased automated test count from 15 to 77.
+- Updated project maintainer information.
 
 ### Security
 
-- Restricted access to internal and private network addresses.
+- Restricted access to private and non-public IP addresses.
 - Disabled automatic HTTP redirect following.
 - Restricted requests to standard HTTP and HTTPS ports.
 - Blocked URLs containing embedded credentials.
-- Prevented raw upstream connection errors from being
-  exposed through API responses.
+- Sanitized API validation and internal error responses.
+- Restricted cross-origin requests.
+- Added rate limiting and XSS regression tests.
 
 ### Verified
 
-- All 43 automated tests passed locally.
-- GitHub Actions passed on Python 3.12, 3.13, and 3.14.
-- Two consecutive CI workflow runs completed successfully.
+- 63 Python tests passed.
+- 14 Playwright browser tests passed.
+- All 77 automated tests passed locally.
+- All five GitHub Actions jobs passed in run 52480189563.
+- Dependency vulnerability audits passed.
 
 ### Known Limitations
 
-- Additional production deployment hardening is required.
-- API rate limiting is planned.
-- Dependency vulnerability auditing is pending.
-- A test-client dependency deprecation warning remains.
+- Production deployment hardening remains necessary.
+- Rate limiting is process-local, not distributed.
+- Security scores are heuristic.
+- Security recommendations are rule-based.
+- Automated tests do not guarantee complete security.
 - Starlette TestClient emits an HTTPX deprecation warning.
-  Migration to HTTPX2 is deferred pending package provenance,
-  compatibility and security verification.
-- All 63 Python tests and 14 browser tests currently pass.
+- HTTPX2 migration is deferred pending verification.
+- Licensing clearance remains pending.
