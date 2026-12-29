@@ -91,6 +91,13 @@ function renderResults(data) {
     const scoreFill = createElement("div", "score-fill");
 
     scoreFill.style.width = `${score}%`;
+    if (score >= 80) {
+    scoreFill.classList.add("score-good");
+} else if (score >= 50) {
+    scoreFill.classList.add("score-medium");
+} else {
+    scoreFill.classList.add("score-poor");
+}
 
     scoreBar.appendChild(scoreFill);
     scoreCard.appendChild(scoreBar);

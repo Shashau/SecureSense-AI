@@ -204,3 +204,14 @@ body {
     border-radius: 8px;
     color: #d1d5db;
 }
+.score-fill.score-good {
+    background: #22c55e;
+}
+
+.score-fill.score-medium {
+    background: #f59e0b;
+}
+
+.score-fill.score-poor {
+    background: #ef4444;
+}

@@ -1,9 +1,10 @@
-
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from urllib3._collections import HTTPHeaderDict
-
+import logging
 import os
 import time
 import urllib3
@@ -20,7 +21,7 @@ from security.safe_request import safe_get
 from security.url_validator import URLValidationError
 from security.rate_limiter import RateLimiter
 
-
+logger = logging.getLogger(__name__)
 rate_limiter = RateLimiter(max_requests=10, window_seconds=60,max_clients=10000)
 
 app = FastAPI(
@@ -51,9 +52,19 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Invalid scan request."}
+    )
+
 
 class APIRequest(BaseModel):
-    url: str
+    url: str = Field(min_length=1, max_length=2048)
 
 
 @app.get("/")
@@ -144,14 +155,23 @@ def scan_api(data: APIRequest, request: Request):
             "ai_analysis": ai_analysis
         }
 
-    except URLValidationError as e:
+
+    except URLValidationError:
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail="Invalid or restricted target URL."
         )
 
     except (urllib3.exceptions.HTTPError, OSError):
         raise HTTPException(
             status_code=502,
             detail="Unable to connect to the target API."
+        )
+
+    except Exception:
+        logger.error("Unexpected scan processing error.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="An unexpected scan error occurred."
         )

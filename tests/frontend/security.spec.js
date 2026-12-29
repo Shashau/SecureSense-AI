@@ -107,3 +107,152 @@ test("untrusted API response cannot inject HTML", async ({ page }) => {
         await page.evaluate(() => window.xssExecuted)
     ).toBe(false);
 });
+
+const errorCases = [
+    [400, "Invalid or restricted target URL."],
+    [422, "Invalid scan request."],
+    [429, "Too many requests. Please try again later."],
+    [502, "Unable to connect to the target API."],
+    [500, "Scan failed. Please try again."]
+];
+
+for (const [status, message] of errorCases) {
+    test(`handles HTTP ${status} safely`, async ({ page }) => {
+        await page.route(
+            "http://127.0.0.1:8000/scan",
+            async route => {
+                await route.fulfill({
+                    status,
+                    headers: {
+                        "access-control-allow-origin": "*"
+                    },
+                    json: {
+                        detail: "Sensitive internal error"
+                    }
+                });
+            }
+        );
+
+        await page.locator("#urlInput").fill(
+            "https://example.com"
+        );
+
+        await page.locator("#scanButton").click();
+
+        await expect(page.locator("#result"))
+            .toContainText(message);
+
+        await expect(page.locator("#result"))
+            .not.toContainText("Sensitive internal error");
+
+        await expect(page.locator("#scanButton"))
+            .toBeEnabled();
+    });
+}
+
+test("handles malformed JSON safely", async ({ page }) => {
+    await page.route(
+        "http://127.0.0.1:8000/scan",
+        async route => {
+            await route.fulfill({
+                status: 200,
+                headers: {
+                    "access-control-allow-origin": "*",
+                    "content-type": "application/json"
+                },
+                body: "{invalid JSON"
+            });
+        }
+    );
+
+    await page.locator("#urlInput").fill("https://example.com");
+    await page.locator("#scanButton").click();
+
+    await expect(page.locator("#result"))
+        .toContainText("Unable to complete the scan.");
+
+    await expect(page.locator("#scanButton"))
+        .toBeEnabled();
+});
+
+
+test("handles incomplete API response safely", async ({ page }) => {
+    await page.route(
+        "http://127.0.0.1:8000/scan",
+        async route => {
+            await route.fulfill({
+                status: 200,
+                headers: {
+                    "access-control-allow-origin": "*"
+                },
+                json: {}
+            });
+        }
+    );
+
+    await page.locator("#urlInput").fill("https://example.com");
+    await page.locator("#scanButton").click();
+
+    await expect(page.locator("#result"))
+        .toContainText("Unable to complete the scan.");
+
+    await expect(page.locator("#scanButton"))
+        .toBeEnabled();
+});
+
+const scoreCases = [
+    [100, "Low", "score-good", "rgb(34, 197, 94)"],
+    [60, "Medium", "score-medium", "rgb(245, 158, 11)"],
+    [30, "High", "score-poor", "rgb(239, 68, 68)"]
+];
+
+for (const [score, risk, className, color] of scoreCases) {
+    test(`displays correct colour for score ${score}`, async ({ page }) => {
+        await page.route(
+            "http://127.0.0.1:8000/scan",
+            async route => {
+                await route.fulfill({
+                    status: 200,
+                    headers: {
+                        "access-control-allow-origin": "*"
+                    },
+                    json: {
+                        url: "https://example.com",
+                        status_code: 200,
+                        response_time: 0.25,
+                        content_type: "application/json",
+                        server: null,
+                        security_analysis: {
+                            security_score: score,
+                            risk_level: risk,
+                            findings: []
+                        },
+                        https_analysis: {
+                            status: "Secure"
+                        },
+                        anomaly_analysis: {
+                            anomaly_detected: false,
+                            anomalies: []
+                        },
+                        ai_analysis: {
+                            summary: "Test response",
+                            insights: [],
+                            recommendation_count: 0
+                        }
+                    }
+                });
+            }
+        );
+
+        await page.locator("#urlInput").fill("https://example.com");
+        await page.locator("#scanButton").click();
+
+        const scoreBar = page.locator(".score-fill");
+
+        await expect(scoreBar)
+            .toHaveClass(`score-fill ${className}`);
+
+        await expect(scoreBar)
+            .toHaveCSS("background-color", color);
+    });
+}
