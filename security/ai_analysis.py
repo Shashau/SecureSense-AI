@@ -1,3 +1,7 @@
+
+"""Rule-based security insights and recommendations."""
+
+
 def generate_security_insight(
     security_score,
     risk_level,
@@ -6,41 +10,54 @@ def generate_security_insight(
     anomalies
 ):
     insights = []
+    recommendations = []
 
-    if security_score < 50:
-        insights.append(
-            "The API has a high security risk and requires immediate attention."
-        )
-    elif security_score < 80:
-        insights.append(
-            "The API has moderate security weaknesses that should be addressed."
+    summary = (
+        f"The endpoint received a security header score of "
+        f"{security_score}/100 with a {risk_level.lower()} "
+        f"header-related risk rating."
+    )
+
+    if https_status != "Secure":
+        recommendations.append(
+            "Enable HTTPS to protect data in transit."
         )
     else:
-        insights.append(
-            "The API has a strong security configuration."
-        )
-
-    if https_status == "Insecure":
-        insights.append(
-            "HTTPS is not enabled. Sensitive API traffic may be exposed."
-        )
+        insights.append("The endpoint uses HTTPS.")
 
     for finding in findings:
-        if finding["status"] == "Missing":
-            insights.append(
-                f"{finding['header']} is missing. "
-                f"Recommendation: {finding['recommendation']}"
-            )
+        if finding.get("status") == "Missing":
+            recommendation = finding.get("recommendation")
+
+            if recommendation:
+                recommendations.append(recommendation)
+
+    anomaly_actions = {
+        "Slow Response": "Investigate response latency.",
+        "Server Error": "Review server logs and error handling.",
+        "Rate Limit": "Respect the server's request limits.",
+        "Redirect": "Review the endpoint's redirect configuration.",
+        "Client Error": "Verify the endpoint and request parameters."
+    }
 
     for anomaly in anomalies:
+        category = anomaly.get("type")
+        action = anomaly_actions.get(category)
+
+        if action:
+            recommendations.append(action)
+
+    recommendations = list(dict.fromkeys(recommendations))
+
+    if not recommendations:
         insights.append(
-            f"Anomaly detected: {anomaly['type']}. "
-            f"{anomaly['message']}"
+            "No additional issues were identified by these checks."
         )
 
+    insights.extend(recommendations)
+
     return {
-        "summary": insights[0],
+        "summary": summary,
         "insights": insights,
-        "risk_level": risk_level,
-        "recommendation_count": len(findings)
+        "recommendation_count": len(recommendations)
     }

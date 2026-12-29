@@ -1,80 +1,97 @@
-SECURITY_HEADERS = {
-    "X-Content-Type-Options": {
-        "weight": 20,
-        "recommendation": "Add X-Content-Type-Options: nosniff"
-    },
-    "X-Frame-Options": {
-        "weight": 20,
-        "recommendation": "Add X-Frame-Options: DENY or SAMEORIGIN"
-    },
-    "Content-Security-Policy": {
-        "weight": 30,
-        "recommendation": "Implement a suitable Content-Security-Policy"
-    }
-}
+
+"""HTTP security header and transport analysis."""
+
+from urllib.parse import urlsplit
+
+
+HEADER_RULES = (
+    (
+        "X-Content-Type-Options",
+        20,
+        "Medium",
+        "Configure X-Content-Type-Options: nosniff."
+    ),
+    (
+        "X-Frame-Options",
+        20,
+        "Medium",
+        "Configure X-Frame-Options: DENY or SAMEORIGIN."
+    ),
+    (
+        "Content-Security-Policy",
+        30,
+        "High",
+        "Define a restrictive Content-Security-Policy."
+    ),
+)
 
 
 def analyze_security_headers(headers):
-    findings = []
+    normalized = {
+        str(key).lower(): value
+        for key, value in headers.items()
+    }
+
     score = 100
+    findings = []
 
-    for header, info in SECURITY_HEADERS.items():
-        if not headers.get(header):
-            score -= info["weight"]
+    for header, penalty, severity, recommendation in HEADER_RULES:
+        value = normalized.get(header.lower())
+        present = bool(value and str(value).strip())
 
-            findings.append({
-                "header": header,
-                "status": "Missing",
-                "severity": "Medium",
-                "recommendation": info["recommendation"]
-            })
-        else:
-            findings.append({
-                "header": header,
-                "status": "Present",
-                "severity": "Low",
-                "recommendation": "No action required"
-            })
+        if not present:
+            score -= penalty
+
+        findings.append({
+            "header": header,
+            "name": header,
+            "value": value,
+            "status": "Present" if present else "Missing",
+            "severity": "Low" if present else severity,
+            "recommendation": (
+                "Review the header configuration."
+                if present else recommendation
+            )
+        })
 
     if score >= 80:
-        risk_level = "Low"
+        risk = "Low"
     elif score >= 50:
-        risk_level = "Medium"
+        risk = "Medium"
     else:
-        risk_level = "High"
+        risk = "High"
 
     return {
-        "security_score": max(score, 0),
-        "risk_level": risk_level,
+        "security_score": score,
+        "risk_level": risk,
         "findings": findings
     }
+
+
 def check_https(url):
-    if url.startswith("https://"):
-        return {
-            "check": "HTTPS",
-            "status": "Secure",
-            "severity": "Low",
-            "message": "API is using HTTPS."
-        }
-    else:
-        return {
-            "check": "HTTPS",
-            "status": "Insecure",
-            "severity": "High",
-            "message": "API is not using HTTPS."
-        }
-def check_server_disclosure(server_header):
-    if not server_header:
-        return {
-            "check": "Server Information Disclosure",
-            "status": "Not Detected",
-            "severity": "Low",
-            "message": "Server header is not exposed."
-        }
+    secure = urlsplit(url).scheme.lower() == "https"
 
     return {
-        "check": "Server Information Disclosure",
-        "status": "Detected",
-        "severity": "Low",
-        "message": f"Server information exposed: {server_header}"
+        "status": "Secure" if secure else "Insecure",
+        "message": (
+            "The URL uses HTTPS."
+            if secure else "The URL does not use HTTPS."
+        ),
+        "recommendation": (
+            "Maintain valid TLS configuration."
+            if secure else "Use HTTPS for encrypted communication."
+        )
+    }
+
+
+def check_server_disclosure(server):
+    disclosed = bool(server and str(server).strip())
+
+    return {
+        "status": "Detected" if disclosed else "Not Detected",
+        "server": server,
+        "recommendation": (
+            "Avoid exposing unnecessary server information."
+            if disclosed else "No Server header was observed."
+        )
     }

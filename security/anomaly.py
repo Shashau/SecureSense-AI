@@ -1,42 +1,55 @@
+
+"""Rule-based HTTP response anomaly detection."""
+
+SLOW_RESPONSE_THRESHOLD = 2.0
+
+
 def detect_anomaly(status_code, response_time):
     anomalies = []
 
-    if response_time > 2:
+    def add_anomaly(category, message, severity):
         anomalies.append({
-            "type": "Slow Response",
-            "severity": "Medium",
-            "message": "API response time is unusually high."
+            "type": category,
+            "message": message,
+            "severity": severity
         })
 
-    if status_code >= 500:
-        anomalies.append({
-            "type": "Server Error",
-            "severity": "High",
-            "message": "API returned a server-side error."
-        })
+    if response_time > SLOW_RESPONSE_THRESHOLD:
+        add_anomaly(
+            "Slow Response",
+            f"Response took {response_time:.3f} seconds.",
+            "Medium"
+        )
 
-    if status_code == 429:
-        anomalies.append({
-            "type": "Rate Limit",
-            "severity": "Medium",
-            "message": "API rate limit may have been triggered."
-        })
+    if 500 <= status_code < 600:
+        add_anomaly(
+            "Server Error",
+            f"The server returned HTTP {status_code}.",
+            "High"
+        )
 
-    if 300 <= status_code < 400:
-        anomalies.append({
-            "type": "Redirect",
-            "severity": "Low",
-            "message": "API returned a redirect response."
-        })
+    elif status_code == 429:
+        add_anomaly(
+            "Rate Limit",
+            "The server is limiting request frequency.",
+            "Medium"
+        )
 
-    if 400 <= status_code < 500:
-        anomalies.append({
-            "type": "Client Error",
-            "severity": "Medium",
-            "message": "API returned a client-side error."
-        })
+    elif 300 <= status_code < 400:
+        add_anomaly(
+            "Redirect",
+            f"The server returned HTTP {status_code}.",
+            "Low"
+        )
+
+    elif 400 <= status_code < 500:
+        add_anomaly(
+            "Client Error",
+            f"The request returned HTTP {status_code}.",
+            "Medium"
+        )
 
     return {
-        "anomaly_detected": len(anomalies) > 0,
+        "anomaly_detected": bool(anomalies),
         "anomalies": anomalies
     }
