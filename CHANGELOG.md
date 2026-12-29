@@ -56,3 +56,7 @@ in this file.
 - API rate limiting is planned.
 - Dependency vulnerability auditing is pending.
 - A test-client dependency deprecation warning remains.
+- Starlette TestClient emits an HTTPX deprecation warning.
+  Migration to HTTPX2 is deferred pending package provenance,
+  compatibility and security verification.
+- All 63 Python tests and 14 browser tests currently pass.
