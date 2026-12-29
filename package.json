@@ -1,0 +1,28 @@
+{
+  "name": "securesense-ai",
+  "version": "1.0.0",
+  "description": "[![CI](https://github.com/Shashau/SecureSense-AI/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/Shashau/SecureSense-AI/actions/workflows/ci.yml)",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shashau/SecureSense-AI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Shashau/SecureSense-AI/issues"
+  },
+  "homepage": "https://github.com/Shashau/SecureSense-AI#readme",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

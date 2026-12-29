@@ -66,3 +66,37 @@ jobs:
 
       - name: Audit development dependencies
         run: python -m pip_audit -r requirements-dev.txt
+
+  frontend-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Audit frontend dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate JavaScript syntax
+        run: node --check frontend/app.js
+
+      - name: Run frontend security tests
+        run: npm test
