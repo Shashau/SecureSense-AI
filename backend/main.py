@@ -4,6 +4,10 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from urllib3._collections import HTTPHeaderDict
+from fastapi import Depends
+from threading import BoundedSemaphore
+from security.auth import require_api_key
+from security.body_limit import RequestBodyLimitMiddleware
 import logging
 import os
 import time
@@ -23,6 +27,7 @@ from security.rate_limiter import RateLimiter
 
 logger = logging.getLogger(__name__)
 rate_limiter = RateLimiter(max_requests=10, window_seconds=60,max_clients=10000)
+scan_slots = BoundedSemaphore(5)
 
 app = FastAPI(
     title="SecureSense AI",
@@ -40,13 +45,16 @@ allowed_origins = [
     ).split(",")
     if origin.strip()
 ]
-
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    max_bytes=16384
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-API-Key"],
     expose_headers=["Retry-After"],
     max_age=600
 )
@@ -75,9 +83,12 @@ def home():
     }
 
 
-@app.post("/scan")
-def scan_api(data: APIRequest, request: Request):
 
+@app.post(
+    "/scan",
+    dependencies=[Depends(require_api_key)]
+)
+def scan_api(data: APIRequest, request: Request):
     client_ip = (
         request.client.host
         if request.client
@@ -92,7 +103,12 @@ def scan_api(data: APIRequest, request: Request):
             detail="Too many scan requests. Please try again later.",
             headers={"Retry-After": str(retry_after)}
         )
-
+    if not scan_slots.acquire(blocking=False):
+        raise HTTPException(
+            status_code=503,
+            detail="Scan capacity reached. Try again later.",
+            headers={"Retry-After": "5"}
+        )
     start_time = time.perf_counter()
 
     try:
@@ -175,3 +191,5 @@ def scan_api(data: APIRequest, request: Request):
             status_code=500,
             detail="An unexpected scan error occurred."
         )
+    finally:
+        scan_slots.release()

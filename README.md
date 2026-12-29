@@ -174,9 +174,9 @@ Run browser tests:
 
 | Test Suite | Passing Tests |
 |------------|--------------:|
-| Python tests | 63 |
-| Playwright browser tests | 14 |
-| Total | 77 |
+| Python tests | 73 |
+| Playwright browser tests | 18 |
+| Total | 91 |
 
 GitHub Actions verifies:
 
@@ -269,3 +269,16 @@ No open-source license has been granted at this time.
 
 This project is intended for educational purposes and
 authorised security assessments.
+
+## API Authentication and Resource Protection
+
+- API scans require a valid X-API-Key header.
+- Configure SECURESENSE_API_KEY in your private environment.
+- The service rejects scans when the key is not configured.
+- The frontend accepts the key through a password input.
+- API keys are not stored in browser localStorage or sessionStorage.
+- A maximum of five concurrent scans is allowed per process.
+- Scan request bodies are limited to 16 KB.
+- Production connections must use HTTPS.
+
+Never commit your actual API key or .env file.

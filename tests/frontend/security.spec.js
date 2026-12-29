@@ -3,6 +3,9 @@ const { test, expect } = require("@playwright/test");
 
 test.beforeEach(async ({ page }) => {
     await page.goto("/");
+    await page.locator("#apiKeyInput").fill(
+        "test-only-key-not-for-production-123456"
+    );
 });
 
 test("dashboard loads correctly", async ({ page }) => {
@@ -113,6 +116,8 @@ const errorCases = [
     [422, "Invalid scan request."],
     [429, "Too many requests. Please try again later."],
     [502, "Unable to connect to the target API."],
+    [401, "Invalid or missing API key."],
+[503, "Scan service unavailable. Please try again later."],
     [500, "Scan failed. Please try again."]
 ];
 
@@ -256,3 +261,42 @@ for (const [score, risk, className, color] of scoreCases) {
             .toHaveCSS("background-color", color);
     });
 }
+
+test("missing API key is rejected", async ({ page }) => {
+    await page.locator("#apiKeyInput").clear();
+    await page.locator("#urlInput").fill("https://example.com");
+    await page.locator("#scanButton").click();
+
+    await expect(page.locator("#result"))
+        .toContainText("Please enter your API key.");
+});
+
+test("API key is transmitted securely", async ({ page }) => {
+    let receivedKey;
+
+    await page.route(
+        "http://127.0.0.1:8000/scan",
+        async route => {
+            receivedKey = route.request().headers()["x-api-key"];
+
+            await route.fulfill({
+                status: 401,
+                json: { detail: "Unauthorized" }
+            });
+        }
+    );
+
+    await page.locator("#urlInput").fill("https://example.com");
+    await page.locator("#scanButton").click();
+
+    await expect(page.locator("#result"))
+        .toContainText("Invalid or missing API key.");
+
+    expect(receivedKey)
+        .toBe("test-only-key-not-for-production-123456");
+
+    expect(await page.evaluate(() => ({
+        local: JSON.stringify(localStorage),
+        session: JSON.stringify(sessionStorage)
+    }))).toEqual({ local: "{}", session: "{}" });
+});

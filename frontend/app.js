@@ -11,6 +11,7 @@ const API_URL = isLocal
     : "https://securesense-ai.onrender.com/scan";
 
 const result = document.getElementById("result");
+const apiKeyInput = document.getElementById("apiKeyInput");
 const urlInput = document.getElementById("urlInput");
 const scanButton = document.getElementById("scanButton");
 
@@ -249,7 +250,12 @@ async function scanAPI() {
         showMessage("Enter a valid HTTP or HTTPS URL.", "warning");
         return;
     }
+const apiKey = apiKeyInput.value.trim();
 
+if (!apiKey) {
+    showMessage("Please enter your API key.", "warning");
+    return;
+}
     scanButton.disabled = true;
     showMessage("Scanning...");
 
@@ -264,8 +270,9 @@ async function scanAPI() {
         const response = await fetch(API_URL, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
-            },
+    "Content-Type": "application/json",
+    "X-API-Key": apiKey
+},
             body: JSON.stringify({ url }),
             signal: controller.signal
         });
@@ -275,6 +282,8 @@ async function scanAPI() {
                 400: "Invalid or restricted target URL.",
                 422: "Invalid scan request.",
                 429: "Too many requests. Please try again later.",
+                401: "Invalid or missing API key.",
+503: "Scan service unavailable. Please try again later.",
                 502: "Unable to connect to the target API."
             };
 

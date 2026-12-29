@@ -76,3 +76,14 @@ against all security vulnerabilities.
 - All five CI jobs passed.
 - Public API scanning is temporarily unavailable.
 - Redeployment is pending security and licensing review.
+
+## Application Security Update
+
+The development branch now implements API authentication,
+a 16 KB scan request body limit, and a five-scan
+concurrency limit per process.
+
+All 91 automated tests passed locally.
+
+Production configuration and deployment-level enforcement
+remain pending. The legacy backend remains suspended.

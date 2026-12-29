@@ -50,9 +50,9 @@ in this file.
 
 ### Verified
 
-- 63 Python tests passed.
+- 73 Python tests passed.
 - 14 Playwright browser tests passed.
-- All 77 automated tests passed locally.
+- All 91 automated tests passed locally.
 - All five GitHub Actions jobs passed in run 52480189563.
 - Dependency vulnerability audits passed.
 
@@ -66,3 +66,13 @@ in this file.
 - Starlette TestClient emits an HTTPX deprecation warning.
 - HTTPX2 migration is deferred pending verification.
 - Licensing clearance remains pending.
+
+## Additional Security Hardening
+
+- Added API key authentication with secure comparison.
+- Added fail-closed authentication configuration.
+- Added process-local concurrent scan limits.
+- Added request body size protection.
+- Integrated frontend authentication.
+- Verified 73 Python tests and 18 browser tests.
+- Dependency audits found no known vulnerabilities.
